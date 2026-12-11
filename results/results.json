@@ -1,0 +1,13 @@
+{
+  "mixed_early_k10": 0.056,
+  "mixed_early_full": 0.0071,
+  "mixed_late_k10": 0.2143,
+  "mixed_late_full": 0.1647,
+  "unreach_early_k10": 0.542,
+  "unreach_late_k10": 0.164,
+  "tail20_early": 0.4273,
+  "tail20_late": 0.0789,
+  "mc_max_abs_err": 0.0076,
+  "best_k_early": "K=5",
+  "best_k_late": "K=5"
+}

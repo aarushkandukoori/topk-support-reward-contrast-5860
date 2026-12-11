@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top-K Rollout Support and Reward Contrast in a Toy Model</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>Top-K Rollout Support and Reward Contrast in a Toy Model</h1>
+<p>A small synthetic model that maps how the top-K rollout support changes the share of mixed-reward groups and the share of prompts that become unreachable as a toy policy sharpens over training.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Li et al., Adaptive Decoding Methods for Token-Efficient Reinforcement Learning (arXiv:2610.25860).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>The demo builds 500 synthetic prompts. Each prompt needs the correct token at 3 key steps. The toy policy ranks a 1000 token vocabulary with Zipf weights that sharpen as a progress knob s goes from 0 to 1, and the correct token&#x27;s rank improves with s. For five supports (K=5, 10, 20, 50 and full) and 11 progress levels, it computes two things exactly. The first is the share of groups of 8 rollouts that have mixed rewards. The second is the share of prompts that top-K makes impossible to solve. A sampled estimate (actual token draws) checks the closed form. The script prints a table with the best K at each progress level, the tail mass beyond rank 20 early and late, and the largest gap between sampled and exact values. It writes results/results.json and a two-panel black and white figure. Rollouts have a fixed length in the toy, so mixed groups per attempted token is proportional to the mixed-group rate. This is a toy illustration on synthetic data only. It looks at just one channel, reward contrast within a group. The paper&#x27;s abstract notes that mixed-reward-group diagnostics do not clearly explain its gain.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Mixed-reward group share, early, K=10 (fraction)</td><td>0.056</td></tr><tr><td>Mixed-reward group share, early, full support (fraction)</td><td>0.0071</td></tr><tr><td>Mixed-reward group share, late, K=10 (fraction)</td><td>0.2143</td></tr><tr><td>Mixed-reward group share, late, full support (fraction)</td><td>0.1647</td></tr><tr><td>Unreachable prompt share, early, K=10 (fraction)</td><td>0.542</td></tr><tr><td>Unreachable prompt share, late, K=10 (fraction)</td><td>0.164</td></tr><tr><td>Probability mass beyond rank 20, early (fraction)</td><td>0.4273</td></tr><tr><td>Probability mass beyond rank 20, late (fraction)</td><td>0.0789</td></tr><tr><td>Largest gap, sampled vs exact mixed rate</td><td>0.0076</td></tr><tr><td>Support with most mixed groups, early</td><td>K=5</td></tr><tr><td>Support with most mixed groups, late</td><td>K=5</td></tr></table>
+<ul><li>In this toy run, the smallest support (K=5) gave the highest share of mixed-reward groups at every progress level, for example 0.093 at K=5 against 0.007 with full support at s=0.0.</li><li>The mixed-reward rate rose as the toy policy sharpened for every support, from 0.056 to 0.2143 at K=10 and from 0.0071 to 0.1647 with full support.</li><li>Top-K also made some prompts unsolvable. At K=10, 0.542 of prompts were unreachable early, and this fell to 0.164 late.</li><li>Under full support, the probability mass beyond rank 20 fell from 0.427 early to 0.079 late, so a top-K cutoff removes less as the toy policy sharpens.</li><li>Sampled estimates from actual token draws stayed within 0.0076 of the exact values.</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>All prompts and the policy are synthetic and hand-built by the code. Nothing here uses the paper&#x27;s data, models or training runs, and no training happens.</li><li>It looks at only one channel, reward contrast within a group, with fixed-length rollouts. The paper itself notes that mixed-reward-group diagnostics do not clearly explain its gain.</li><li>This is a toy illustration, not a test of the paper&#x27;s method. The sampled check covers only the draws in this run.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>A cheap signal for when wider rollout support starts to matter</strong>. During RLVR training with full-support rollouts, what share of correct rollouts uses at least one token outside the top 10 or top 20? Does that share change over training in a way that lines up with when wider support helps?</p>
+<ol><li>Week 1. Extend the toy to log token ranks, and agree on a small open RLVR setup with a verifiable code or math set.</li><li>Week 2. Run a short full-support training run and record the largest sampled token rank in every rollout.</li><li>Week 3. Compute, per checkpoint, the share of correct rollouts and mixed groups that top-10 or top-20 would have removed.</li><li>Week 4. Compare that share with short fixed-K continuations from the same checkpoints and write a two page note.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/topk-support-reward-contrast-5860">https://github.com/aarushkandukoori/topk-support-reward-contrast-5860</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>
